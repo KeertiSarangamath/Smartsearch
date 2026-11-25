@@ -20,6 +20,7 @@ logging.basicConfig(
     ],
     force=True
 )
+logging.getLogger("urllib3").setLevel(logging.WARNING)
 
 # Create the Flask application instance
 app = Flask(__name__)
@@ -137,7 +138,9 @@ def dashboard():
 # Helper Function: Generate user-friendly flash message from Gemini API errors
 def get_gemini_error_message(e, default_context="Paper generation"):
     err_str = str(e).lower()
-    if "quota" in err_str or "429" in err_str:
+    if "timeout" in err_str or "timed out" in err_str or "deadline" in err_str:
+        return f"{default_context} timed out. Please try again."
+    elif "quota" in err_str or "429" in err_str:
         return "Gemini API daily limit reached. Please try again later or check your API billing."
     elif "api key" in err_str or "api_key_invalid" in err_str:
         return "Gemini API key is invalid. Please check your .env file."

@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import time
 import google.generativeai as genai
 from config import Config
 
@@ -72,13 +73,19 @@ JSON FORMAT REQUIRED:
 """
 
     sections = {}
+    start_time = time.time()
 
     try:
-        # Use gemini-3.8-flash model for fast and accurate research synthesis
-        model = genai.GenerativeModel("gemini-3.8-flash")
-        response = model.generate_content(prompt)
+        # Use gemini-3.5-flash-lite model for fast and accurate research synthesis
+        model = genai.GenerativeModel("gemini-3.5-flash-lite")
+        logging.info("[GEMINI] Sending request...")
+        response = model.generate_content(prompt, request_options={"timeout": 120})
+        elapsed = time.time() - start_time
+        logging.info(f"[GEMINI] Request took {elapsed:.2f} seconds")
         
         response_text = response.text.strip()
+        if not response_text:
+            raise Exception("Gemini API returned empty response text.")
 
         # Remove markdown code block fences if present (```json ... ```)
         cleaned_json = re.sub(r'^```json\s*|\s*```$', '', response_text, flags=re.MULTILINE).strip()
@@ -89,8 +96,13 @@ JSON FORMAT REQUIRED:
         return sections
 
     except Exception as e:
+        elapsed = time.time() - start_time
+        err_str = str(e).lower()
+        if "deadline" in err_str or "timeout" in err_str or "timed out" in err_str:
+            logging.error(f"[GEMINI API ERROR] Request timed out after {elapsed:.2f} seconds: {str(e)}")
+            raise Exception("Gemini API request timed out after 120 seconds. Please try again.") from e
         logging.error(f"[GEMINI API ERROR] Generation failed: {str(e)}", exc_info=True)
-        raise
+        raise Exception(f"Gemini API generation failed: {str(e)}") from e
 
 
 def regenerate_section(topic, section_name, current_content, instruction, sources, citation_style='IEEE'):
@@ -121,15 +133,25 @@ INSTRUCTIONS:
 Rewrite and improve ONLY the "{section_name}" section according to the user instruction while maintaining academic tone and proper citations. Return ONLY the updated section text directly, without introductory phrases or titles.
 """
 
+    start_time = time.time()
     try:
-        model = genai.GenerativeModel("gemini-3.8-flash")
-        response = model.generate_content(prompt)
+        model = genai.GenerativeModel("gemini-3.5-flash-lite")
+        logging.info("[GEMINI] Sending request...")
+        response = model.generate_content(prompt, request_options={"timeout": 120})
+        elapsed = time.time() - start_time
+        logging.info(f"[GEMINI] Request took {elapsed:.2f} seconds")
+
         updated_text = response.text.strip()
         if not updated_text:
             raise Exception("Gemini API returned empty response text.")
         logging.debug(f"[GEMINI API] Successfully regenerated section '{section_name}'")
         return updated_text
     except Exception as e:
+        elapsed = time.time() - start_time
+        err_str = str(e).lower()
+        if "deadline" in err_str or "timeout" in err_str or "timed out" in err_str:
+            logging.error(f"[GEMINI API ERROR] Request timed out after {elapsed:.2f} seconds: {str(e)}")
+            raise Exception("Gemini API request timed out after 120 seconds. Please try again.") from e
         logging.error(f"[GEMINI API ERROR] Section regeneration failed: {str(e)}", exc_info=True)
-        raise
+        raise Exception(f"Gemini API section regeneration failed: {str(e)}") from e
 
