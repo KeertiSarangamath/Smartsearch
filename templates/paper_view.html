@@ -3,109 +3,158 @@
 {% block title %}{{ paper.topic }} - SmartSearch AI{% endblock %}
 
 {% block content %}
-<!-- Paper Title & Toolbar Header Card -->
-<div class="card card-custom p-4 mb-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge badge-custom-teal">
-                    <i class="bi bi-file-earmark-text me-1"></i>Research Paper
-                </span>
-                <span class="badge badge-custom-blue">
-                    {{ paper.citation_style }} Style
-                </span>
-            </div>
-            <h2 class="fw-bold text-main mb-1 text-break">{{ paper.topic }}</h2>
-            
-            <div class="text-muted-custom small mt-2">
-                <span class="me-3"><i class="bi bi-calendar3 me-1"></i>Created: {{ paper.created_at.strftime('%b %d, %Y') }}</span>
-                <span class="me-3"><i class="bi bi-card-text me-1"></i>Length: {{ paper.paper_length|capitalize }}</span>
-                <span><i class="bi bi-book me-1"></i>Sources: {{ sources|length }}</span>
-            </div>
-        </div>
+<div class="paper-view-container">
 
-        <!-- Download & Source Action Buttons -->
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ url_for('sources_view', paper_id=paper.id) }}" class="btn btn-outline-custom">
-                <i class="bi bi-book me-1"></i> View Sources ({{ sources|length }})
-            </a>
-            <a href="{{ url_for('export_pdf', paper_id=paper.id) }}" class="btn btn-outline-custom text-danger">
-                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
-            </a>
-            <a href="{{ url_for('export_docx', paper_id=paper.id) }}" class="btn btn-primary-custom">
-                <i class="bi bi-file-earmark-word me-1"></i> Download DOCX
-            </a>
+    <!-- Sticky Top Action Bar with Paper Title & Export Buttons -->
+    <div class="paper-sticky-bar mb-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="text-truncate me-md-3">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge-custom badge-custom-violet">
+                        <i class="bi bi-file-earmark-text"></i> Research Paper
+                    </span>
+                    <span class="badge-custom badge-custom-violet">
+                        {{ paper.citation_style }} Standard
+                    </span>
+                    <span class="text-muted-custom small d-none d-sm-inline">
+                        {{ paper.paper_length|capitalize }} (~{{ sources|length }} sources)
+                    </span>
+                </div>
+                <h4 class="fw-bold text-main mb-0 text-truncate" title="{{ paper.topic }}" style="font-size: 1.15rem;">
+                    {{ paper.topic }}
+                </h4>
+            </div>
+
+            <!-- Toolbar Action Buttons -->
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <a href="{{ url_for('sources_view', paper_id=paper.id) }}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-book"></i> Sources ({{ sources|length }})
+                </a>
+                <a href="{{ url_for('export_pdf', paper_id=paper.id) }}"
+                    class="btn btn-outline-custom btn-sm text-danger">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+                <a href="{{ url_for('export_docx', paper_id=paper.id) }}" class="btn btn-primary-custom btn-sm">
+                    <i class="bi bi-file-earmark-word"></i> DOCX
+                </a>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Paper Sections -->
-<div class="row">
-    <div class="col-12">
-        {% if sections %}
-            {% for section in sections %}
-                <div class="card card-custom mb-4">
-                    <!-- Section Header -->
-                    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
-                        <h5 class="fw-bold text-main mb-0">
-                            <span style="color: #0D9488;" class="me-2">{{ section.order }}.</span>{{ section.section_name }}
-                        </h5>
-                        
-                        <!-- Single Section Regeneration Button -->
-                        <button class="btn btn-outline-custom btn-sm text-warning-emphasis" 
-                                type="button" 
-                                data-bs-toggle="collapse" 
-                                data-bs-target="#regenForm-{{ section.id }}">
-                            <i class="bi bi-arrow-repeat me-1" style="color: #0D9488;"></i> Regenerate Section
-                        </button>
+    <!-- Paper Document Layout: Sticky Left Outline + Centered White Page Sheet -->
+    <div class="container">
+        <div class="row justify-content-center">
+
+            <!-- Sticky Left Outline (Desktop) -->
+            <div class="col-xl-3 d-none d-xl-block">
+                <div class="paper-outline-card">
+                    <span class="section-label d-block mb-2">Document Outline</span>
+                    <nav class="nav flex-column gap-1">
+                        {% for section in sections %}
+                        <a href="#section-{{ section.id }}" class="paper-outline-link">
+                            <span class="text-muted-custom me-1">{{ section.order }}.</span> {{ section.section_name }}
+                        </a>
+                        {% endfor %}
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Paper Sheet (Centered, ~760px Wide Card) -->
+            <div class="col-xl-9 col-12">
+                <div class="paper-sheet">
+                    <!-- Paper Header Meta -->
+                    <div class="border-bottom pb-4 mb-4 text-center">
+                        <span class="badge-custom badge-custom-violet mb-2">Synthesized Academic Draft</span>
+                        <h2 class="fw-bold text-main mb-3"
+                            style="font-family: var(--font-serif); font-size: 1.85rem; line-height: 1.3;">
+                            {{ paper.topic }}
+                        </h2>
+                        <div
+                            class="text-muted-custom small d-flex justify-content-center align-items-center flex-wrap gap-3">
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ paper.created_at.strftime('%B %d, %Y')
+                                }}</span>
+                            <span><i class="bi bi-bookmark me-1"></i>{{ paper.citation_style }} Citation Format</span>
+                            <span><i class="bi bi-journal-check me-1"></i>{{ sources|length }} Cited References</span>
+                        </div>
                     </div>
 
-                    <div class="card-body p-4">
-                        <!-- Collapsible AI Prompt Form for Single Section Regeneration -->
-                        <div class="collapse mb-4" id="regenForm-{{ section.id }}">
-                            <div class="card card-body bg-light border-0 shadow-sm p-4">
-                                <h6 class="fw-bold text-main mb-2">
-                                    <i class="bi bi-cpu me-1" style="color: #0D9488;"></i>Regenerate "{{ section.section_name }}" with AI Instruction
-                                </h6>
-                                <form action="{{ url_for('regenerate_paper_section', paper_id=paper.id, section_id=section.id) }}" method="POST">
-                                    <div class="input-group">
-                                        <input type="text" 
-                                               name="instruction" 
-                                               class="form-control form-control-custom" 
-                                               placeholder="e.g., Expand with technical details / Simplify tone / Add citations"
-                                               required>
-                                        <button type="submit" class="btn btn-accent-custom fw-semibold">
-                                            <i class="bi bi-arrow-repeat me-1"></i> Regenerate
+                    <!-- Paper Sections -->
+                    {% if sections %}
+                    {% for section in sections %}
+                    <section id="section-{{ section.id }}" class="paper-section-block">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="section-label">Section {{ section.order }}</div>
+                                <h4 class="fw-bold text-main mb-0" style="font-size: 1.25rem;">
+                                    {{ section.section_name }}
+                                </h4>
+                            </div>
+
+                            <!-- Compact Toolbar with Save & Regenerate Toggle -->
+                            <div class="section-toolbar">
+                                <button class="btn btn-outline-custom btn-sm py-1 px-2.5" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#regenForm-{{ section.id }}"
+                                    aria-expanded="false" aria-controls="regenForm-{{ section.id }}"
+                                    title="Regenerate with custom prompt">
+                                    <i class="bi bi-arrow-repeat text-muted-custom"></i>
+                                    <span class="small">Regenerate</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Optional Instruction Field for Regenerate (Tucked into Collapsible Area) -->
+                        <div class="collapse mb-3" id="regenForm-{{ section.id }}">
+                            <div class="p-3 rounded-2"
+                                style="background-color: var(--lavender-100); border: 1px solid var(--border-color);">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="small fw-bold text-main">
+                                        <i class="bi bi-cpu me-1" style="color: var(--primary);"></i> AI Refinement
+                                        Instructions
+                                    </span>
+                                    <button type="button" class="btn-close" style="font-size: 0.65rem;"
+                                        data-bs-toggle="collapse" data-bs-target="#regenForm-{{ section.id }}"></button>
+                                </div>
+                                <form
+                                    action="{{ url_for('regenerate_paper_section', paper_id=paper.id, section_id=section.id) }}"
+                                    method="POST">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="instruction" class="form-control form-control-custom"
+                                            placeholder="e.g. Expand with experimental detail / Improve literature citations"
+                                            required>
+                                        <button type="submit" class="btn btn-primary-custom btn-sm px-3">
+                                            <i class="bi bi-arrow-repeat me-1"></i> Rewrite Section
                                         </button>
                                     </div>
                                 </form>
                             </div>
                         </div>
 
-                        <!-- Manual Editable Content Form -->
-                        <form action="{{ url_for('save_section', paper_id=paper.id, section_id=section.id) }}" method="POST">
-                            <div class="mb-3">
-                                <textarea name="content" 
-                                          class="form-control paper-editor" 
-                                          rows="7">{{ section.content }}</textarea>
+                        <!-- Manual Editable Content Form with Auto-Resizing Serif Textarea -->
+                        <form action="{{ url_for('save_section', paper_id=paper.id, section_id=section.id) }}"
+                            method="POST">
+                            <div class="mb-2">
+                                <textarea name="content" class="form-control paper-editor auto-resize" rows="5"
+                                    placeholder="Write or edit section content...">{{ section.content }}</textarea>
                             </div>
                             <div class="d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary-custom btn-sm px-4">
-                                    <i class="bi bi-check-lg me-1"></i> Save Edits
+                                <button type="submit" class="btn btn-outline-custom btn-sm py-1 px-3">
+                                    <i class="bi bi-check2 me-1 text-success"></i> Save Changes
                                 </button>
                             </div>
                         </form>
+                    </section>
+                    {% endfor %}
+                    {% else %}
+                    <!-- Fallback Empty Section Display -->
+                    <div class="py-5 text-center">
+                        <i class="bi bi-hourglass-split display-6 text-muted-custom mb-3 d-block"></i>
+                        <h5 class="fw-bold text-main">Paper sections are generating or unavailable</h5>
+                        <p class="text-muted-custom small">Please refresh this page in a few moments.</p>
                     </div>
+                    {% endif %}
                 </div>
-            {% endfor %}
-        {% else %}
-            <!-- Fallback Empty Section Display -->
-            <div class="card card-custom p-5 text-center my-4">
-                <i class="bi bi-hourglass-split display-5 text-muted-custom mb-3"></i>
-                <h5 class="fw-bold text-main">Paper sections being generated or unavailable</h5>
-                <p class="text-muted-custom">Please refresh in a few moments.</p>
             </div>
-        {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -138,14 +138,16 @@ def dashboard():
 # Helper Function: Generate user-friendly flash message from Gemini API errors
 def get_gemini_error_message(e, default_context="Paper generation"):
     err_str = str(e).lower()
-    if "timeout" in err_str or "timed out" in err_str or "deadline" in err_str:
+    if "quota" in err_str or "429" in err_str or "daily limit" in err_str or "resource_exhausted" in err_str:
+        return "Daily limit reached on all models. Please try again later or check your API billing."
+    elif "timeout" in err_str or "timed out" in err_str or "deadline" in err_str:
         return f"{default_context} timed out. Please try again."
-    elif "quota" in err_str or "429" in err_str:
-        return "Gemini API daily limit reached. Please try again later or check your API billing."
-    elif "api key" in err_str or "api_key_invalid" in err_str:
+    elif "503" in err_str or "unavailable" in err_str or "high demand" in err_str:
+        return "AI models are currently experiencing high demand. Please try again in a few moments."
+    elif "api key" in err_str or "api_key_invalid" in err_str or "invalid key" in err_str or ("key" in err_str and "invalid" in err_str):
         return "Gemini API key is invalid. Please check your .env file."
     else:
-        return f"{default_context} failed due to an AI service error. Please try again."
+        return f"{default_context} failed: {str(e)}"
 
 
 @app.route('/generator', methods=['GET', 'POST'])
@@ -161,6 +163,8 @@ def generator():
         paper_length = request.form.get('paper_length', 'medium')
         source_count = int(request.form.get('source_count', 5))
         citation_style = request.form.get('citation_style', 'IEEE')
+        research_priorities = request.form.getlist('research_priorities')
+        custom_instructions = request.form.get('custom_instructions', '').strip()
 
         # Log received topic at start of POST request
         logging.debug(f"[GENERATOR ROUTE] Received topic: {topic}")
@@ -205,7 +209,14 @@ def generator():
             db.session.commit()
 
             # Step 4: Generate paper sections using Google Gemini API
-            sections_dict = generate_paper(topic, fetched_sources, paper_length=paper_length, citation_style=citation_style)
+            sections_dict = generate_paper(
+                topic=topic,
+                sources=fetched_sources,
+                paper_length=paper_length,
+                citation_style=citation_style,
+                priorities=research_priorities,
+                custom_instructions=custom_instructions
+            )
 
             if not sections_dict:
                 raise Exception("Gemini API returned empty paper sections.")
@@ -433,4 +444,4 @@ def export_docx(paper_id):
 
 if __name__ == '__main__':
     # Run Flask application server on http://127.0.0.1:5000
-    app.run(debug=True)
+    app.run(debug=False)

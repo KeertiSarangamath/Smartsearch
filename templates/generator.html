@@ -1,104 +1,222 @@
 {% extends "base.html" %}
 
-{% block title %}Start New Research - SmartSearch AI{% endblock %}
+{% block title %}New Research - SmartSearch AI{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center my-4">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card card-custom p-4 p-md-5">
-            <!-- Header Title -->
-            <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
-                <div class="bg-light rounded-circle p-3 me-3">
-                    <i class="bi bi-lightbulb fs-3" style="color: #0D9488;"></i>
+<!-- Distraction-free Centered Workspace (Fits 1366x768 screens without scrolling) -->
+<div class="generator-wrapper">
+    <div class="card card-custom generator-card p-3 p-md-3.5">
+        <!-- Header Title (Reduced 30-40%) -->
+        <div class="d-flex align-items-center mb-2 pb-2 border-bottom">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle me-2.5"
+                style="width: 34px; height: 34px; min-width: 34px; background-color: var(--lavender-100); color: var(--primary);">
+                <i class="bi bi-lightbulb fs-6"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold text-main mb-0" style="font-size: 1.1rem; letter-spacing: -0.01em;">New Research
+                    Project</h4>
+                <p class="text-muted-custom mb-0 small" style="font-size: 0.75rem;">Define your research domain and
+                    synthesis parameters</p>
+            </div>
+        </div>
+
+        <!-- Generator Form -->
+        <form id="generatorForm" action="{{ url_for('generator') }}" method="POST">
+
+            <!-- Compact Two-Column Layout on screens >= 992px -->
+            <div class="row g-3">
+
+                <!-- Left Column: Topic, Length, Sources, Citation -->
+                <div class="col-lg-6">
+                    <!-- Research Topic Input -->
+                    <div class="mb-2">
+                        <label for="topic" class="form-label fw-bold text-main">
+                            Research Topic or Question <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control form-control-custom py-2 fs-6" id="topic" name="topic"
+                            placeholder="e.g. Applications of Quantum Computing in Genomic Sequencing" required
+                            autofocus>
+                        <div class="form-text text-muted-custom small">
+                            Enter a specific scientific question, thesis topic, or domain to retrieve verified
+                            literature.
+                        </div>
+                    </div>
+
+                    <!-- Target Paper Length (Segmented Control) -->
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-main">Target Paper Length</label>
+                        <div class="segmented-control" role="radiogroup" aria-label="Paper Length Target">
+                            <div class="segmented-item">
+                                <input type="radio" name="paper_length" id="lengthShort" value="short">
+                                <label for="lengthShort">
+                                    <span>Short</span>
+                                    <small class="text-muted-custom">~800 words</small>
+                                </label>
+                            </div>
+                            <div class="segmented-item">
+                                <input type="radio" name="paper_length" id="lengthMedium" value="medium" checked>
+                                <label for="lengthMedium">
+                                    <span>Medium</span>
+                                    <small class="text-muted-custom">~1,500 words</small>
+                                </label>
+                            </div>
+                            <div class="segmented-item">
+                                <input type="radio" name="paper_length" id="lengthLong" value="long">
+                                <label for="lengthLong">
+                                    <span>Long</span>
+                                    <small class="text-muted-custom">~2,500 words</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sources Depth & Citation Style Row -->
+                    <div class="row g-2">
+                        <!-- Number of Sources -->
+                        <div class="col-sm-6 mb-1.5">
+                            <label for="source_count" class="form-label fw-bold text-main">Academic Literature
+                                Depth</label>
+                            <select class="form-select form-control-custom py-2" id="source_count" name="source_count">
+                                <option value="5" selected>5 Sources (Standard Search)</option>
+                                <option value="10">10 Sources (Extended Review)</option>
+                                <option value="15">15 Sources (Comprehensive Study)</option>
+                            </select>
+                            <div class="form-text text-muted-custom small">Queried from OpenAlex.</div>
+                        </div>
+
+                        <!-- Citation Standard -->
+                        <div class="col-sm-6 mb-1.5">
+                            <label class="form-label fw-bold text-main">Citation Standard</label>
+                            <div class="segmented-control" role="radiogroup" aria-label="Citation Style">
+                                <div class="segmented-item">
+                                    <input type="radio" name="citation_style" id="styleIEEE" value="IEEE" checked>
+                                    <label for="styleIEEE">
+                                        <span>IEEE</span>
+                                        <small class="text-muted-custom">Numbered [1]</small>
+                                    </label>
+                                </div>
+                                <div class="segmented-item">
+                                    <input type="radio" name="citation_style" id="styleAPA" value="APA">
+                                    <label for="styleAPA">
+                                        <span>APA</span>
+                                        <small class="text-muted-custom">Author, Year</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="fw-bold text-main mb-1">Start New Research Project</h3>
-                    <p class="text-muted-custom mb-0 small">Configure your research topic and parameters for AI synthesis</p>
+
+                <!-- Right Column: Focus & Priorities, Custom Instructions -->
+                <div class="col-lg-6">
+                    <!-- Research Focus & Priorities Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <label class="form-label fw-bold text-main mb-0">Research Focus &amp; Priorities</label>
+                        <span class="badge"
+                            style="background-color: var(--lavender-100); color: var(--primary); font-weight: 500; font-size: 0.725rem;">Optional</span>
+                    </div>
+                    <p class="text-muted-custom small mb-1.5" style="font-size: 0.75rem;">
+                        Select research priorities to emphasize, or provide custom instructions.
+                    </p>
+
+                    <!-- Predefined Multi-select Priorities as Compact Chips (2-column grid) -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority1" value="Elaborate specific topics">
+                                <label class="form-check-label" for="priority1">
+                                    Elaborate specific topics
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority2" value="Highlight important research findings">
+                                <label class="form-check-label" for="priority2">
+                                    Highlight important research findings
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority3" value="Focus on research gaps">
+                                <label class="form-check-label" for="priority3">
+                                    Focus on research gaps
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority4" value="Emphasize practical applications">
+                                <label class="form-check-label" for="priority4">
+                                    Emphasize practical applications
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority5" value="Compare existing research">
+                                <label class="form-check-label" for="priority5">
+                                    Compare existing research
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="priority-chip">
+                                <input class="form-check-input" type="checkbox" name="research_priorities"
+                                    id="priority6" value="Focus on future scope">
+                                <label class="form-check-label" for="priority6">
+                                    Focus on future scope
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Research Instructions Text Area (~3 rows tall) -->
+                    <div>
+                        <label for="custom_instructions" class="form-label fw-bold text-main">
+                            Additional Research Instructions
+                        </label>
+                        <textarea class="form-control form-control-custom py-1.5 px-2.5" id="custom_instructions"
+                            name="custom_instructions" rows="3"
+                            placeholder="Specify particular methodological nuances, target audience considerations, or thematic angles..."></textarea>
+                        <div class="form-text text-muted-custom small">
+                            Optional: Guide the AI on specific analytical perspectives, technical depths, or questions.
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            <!-- Generator Form -->
-            <form action="{{ url_for('generator') }}" method="POST">
-                
-                <!-- Topic Input -->
-                <div class="mb-4">
-                    <label for="topic" class="form-label fw-semibold text-main">Research Topic <span class="text-danger">*</span></label>
-                    <input type="text" 
-                           class="form-control form-control-custom form-control-lg fs-6" 
-                           id="topic" 
-                           name="topic" 
-                           placeholder="e.g., Applications of Quantum Computing in Healthcare" 
-                           required>
-                    <div class="form-text text-muted-custom small">Provide a specific research domain, academic query, or thesis subject.</div>
-                </div>
 
-                <div class="row">
-                    <!-- Paper Length Choice -->
-                    <div class="col-md-6 mb-4">
-                        <label class="form-label fw-semibold text-main">Paper Length Target</label>
-                        <div class="bg-light p-3 rounded-2 border">
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="paper_length" id="lengthShort" value="short">
-                                <label class="form-check-label text-main" for="lengthShort">
-                                    <strong>Short</strong> (~800 words)
-                                </label>
-                            </div>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="paper_length" id="lengthMedium" value="medium" checked>
-                                <label class="form-check-label text-main" for="lengthMedium">
-                                    <strong>Medium</strong> (~1500 words)
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="paper_length" id="lengthLong" value="long">
-                                <label class="form-check-label text-main" for="lengthLong">
-                                    <strong>Long</strong> (~2500 words)
-                                </label>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Full-Width Generate Button below both columns -->
+            <div class="mt-2.5 pt-2 border-top">
+                <button type="submit" id="generateSubmitBtn" class="btn btn-primary-custom w-100 py-2.5 fs-6">
+                    <i class="bi bi-stars fs-5 me-1"></i> Synthesize Research Paper
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
-                    <!-- Source Count Dropdown -->
-                    <div class="col-md-6 mb-4">
-                        <label for="source_count" class="form-label fw-semibold text-main">Number of Sources</label>
-                        <select class="form-select form-control-custom" id="source_count" name="source_count">
-                            <option value="5" selected>5 Sources (Standard Search)</option>
-                            <option value="10">10 Sources (Extended Review)</option>
-                            <option value="15">15 Sources (Comprehensive Study)</option>
-                        </select>
-                        <div class="form-text text-muted-custom small mt-2">Academic paper references fetched from Semantic Scholar.</div>
-                    </div>
-                </div>
-
-                <!-- Citation Style Choice -->
-                <div class="mb-4">
-                    <label class="form-label fw-semibold text-main">Citation Style</label>
-                    <div class="d-flex gap-4 bg-light p-3 rounded-2 border">
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="citation_style" id="styleIEEE" value="IEEE" checked>
-                            <label class="form-check-label text-main" for="styleIEEE">
-                                <strong>IEEE</strong> (Numbered: [1], [2])
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="citation_style" id="styleAPA" value="APA">
-                            <label class="form-check-label text-main" for="styleAPA">
-                                <strong>APA</strong> (Author-Date: Author, Year)
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="my-4">
-
-                <!-- Submit Button -->
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-accent-custom py-3 fs-6 d-inline-flex align-items-center justify-content-center">
-                        <i class="bi bi-cpu fs-5 me-2"></i> Generate Research Paper
-                    </button>
-                </div>
-            </form>
+<!-- Full-Screen Loading Overlay with Spinner & Rotating Status Text -->
+<div id="loadingOverlay" class="loading-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="loading-card">
+        <div class="spinner-violet"></div>
+        <h5 class="fw-bold text-main mb-2">Synthesizing Research Paper</h5>
+        <p id="loadingStatusText" class="loading-status-text mb-3 text-muted-custom">
+            Querying OpenAlex academic repository...
+        </p>
+        <div class="progress" style="height: 4px; background-color: var(--lavender-200);">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                style="width: 100%; background-color: var(--primary);"></div>
         </div>
+        <small class="text-muted-custom mt-3 d-block" style="font-size: 0.775rem;">
+            This typically takes 20-40 seconds for literature analysis and drafting.
+        </small>
     </div>
 </div>
 {% endblock %}

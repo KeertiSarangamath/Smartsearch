@@ -1,49 +1,111 @@
 {% extends "base.html" %}
 
-{% block title %}Login - SmartSearch AI{% endblock %}
+{% block title %}Log In - SmartSearch AI{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center my-4">
-    <div class="col-md-6 col-lg-5">
-        <div class="card card-custom form-card p-4 p-md-5">
-            <div class="text-center mb-4">
-                <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle p-3 mb-3">
-                    <i class="bi bi-person-circle fs-2 text-primary" style="color: #1E3A8A;"></i>
+<div class="auth-split-wrapper">
+    <div class="auth-split-card">
+        <div class="row g-0">
+            <!-- Left Panel: Branded Lavender Panel with Value Proposition & 3 Feature Points -->
+            <div class="col-md-5 auth-brand-panel">
+                <div>
+                    <div class="d-flex align-items-center mb-4">
+                        <span class="navbar-brand-mark me-2"><i class="bi bi-search"></i></span>
+                        <h4 class="fw-bold text-main mb-0">SmartSearch</h4>
+                    </div>
+
+                    <h3 class="fw-bold text-main mb-3" style="letter-spacing: -0.025em; line-height: 1.25;">
+                        AI-powered literature synthesis for modern research.
+                    </h3>
+                    <p class="text-muted-custom mb-5 small" style="line-height: 1.6;">
+                        Accelerate your research pipeline from discovery to structured draft with verified academic citations.
+                    </p>
+
+                    <!-- Feature Points -->
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-journal-bookmark"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-main mb-1 small">OpenAlex Literature Search</h6>
+                            <p class="text-muted-custom mb-0 small" style="font-size: 0.8rem;">Query millions of verified academic papers and abstracts instantly.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-main mb-1 small">Intelligent Synthesis</h6>
+                            <p class="text-muted-custom mb-0 small" style="font-size: 0.8rem;">Generate structured sections with IEEE or APA inline citations.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item mb-0">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-main mb-1 small">Direct Document Export</h6>
+                            <p class="text-muted-custom mb-0 small" style="font-size: 0.8rem;">Download complete research papers in PDF and editable DOCX.</p>
+                        </div>
+                    </div>
                 </div>
-                <h3 class="fw-bold text-main">Welcome Back</h3>
-                <p class="text-muted-custom small">Log in to manage your AI research projects</p>
+
+                <div class="pt-4 border-top border-light-subtle text-muted-custom small" style="font-size: 0.775rem;">
+                    Secure, private workspace for academic literature.
+                </div>
             </div>
 
-            <!-- Login Form -->
-            <form action="{{ url_for('login') }}" method="POST">
-                <div class="mb-3">
-                    <label for="username" class="form-label fw-semibold text-main">Username</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
-                        <input type="text" class="form-control form-control-custom border-start-0" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
-                    </div>
-                </div>
-
+            <!-- Right Panel: Clean Form Card -->
+            <div class="col-md-7 auth-form-panel d-flex flex-column justify-content-center">
                 <div class="mb-4">
-                    <label for="password" class="form-label fw-semibold text-main">Password</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
-                        <input type="password" class="form-control form-control-custom border-start-0" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
-                    </div>
+                    <h3 class="fw-bold text-main mb-1">Welcome back</h3>
+                    <p class="text-muted-custom small mb-0">Enter your credentials to access your research papers.</p>
                 </div>
 
-                <button type="submit" class="btn btn-primary-custom w-100 py-2.5">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Log In
-                </button>
-            </form>
+                <!-- Login Form -->
+                <form action="{{ url_for('login') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" 
+                                   class="form-control form-control-custom" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Enter your username" 
+                                   required 
+                                   autocomplete="username">
+                        </div>
+                    </div>
 
-            <hr class="my-4 border-slate-200">
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" 
+                                   class="form-control form-control-custom" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Enter your password" 
+                                   required 
+                                   autocomplete="current-password">
+                        </div>
+                    </div>
 
-            <!-- Link to Register -->
-            <div class="text-center">
-                <p class="mb-0 text-muted-custom small">Don't have an account? 
-                    <a href="{{ url_for('register') }}" class="fw-bold text-decoration-none" style="color: #0D9488;">Register here</a>
-                </p>
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Account
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center">
+                    <p class="mb-0 text-muted-custom small">
+                        Don't have an account? 
+                        <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none" style="color: var(--primary);">Create an account</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
